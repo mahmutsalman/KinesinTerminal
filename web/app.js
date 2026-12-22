@@ -544,6 +544,14 @@ function reviveAll() {
   native({ type: 'reviveAll', sessions: tabs.map((t) => t.claude.id) });
 }
 $('save-now').addEventListener('click', saveNow);
+
+// Empty parts of the top bar move the window (no title bar here: the tabs sit where it would be).
+// Double-click maximizes, like a title bar.
+$('top').addEventListener('mousedown', (e) => {
+  if (e.button !== 0 || (e.target !== $('top') && e.target !== $('tabs'))) return;
+  e.preventDefault();
+  native({ type: e.detail === 2 ? 'zoomWindow' : 'dragWindow' });
+});
 $('revive').addEventListener('click', reviveAll);
 $('notes-text').addEventListener('input', () => {
   const tab = tabOf($('notes-text').dataset.tab);

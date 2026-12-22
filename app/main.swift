@@ -276,6 +276,17 @@ final class Pty {
     }
 }
 
+// MARK: - Window dragging
+
+/// Remembers the last mouse press, so a "drag the window" message from the page can hand it to macOS.
+final class DragWebView: WKWebView {
+    var lastPress: NSEvent?
+    override func mouseDown(with event: NSEvent) {
+        lastPress = event
+        super.mouseDown(with: event)
+    }
+}
+
 // MARK: - First launch: optional import from Ghostty Kinesin (a Ghostty fork). Does nothing if its files are absent.
 
 enum GhosttyImport {
@@ -494,6 +505,16 @@ final class Bridge: NSObject, WKScriptMessageHandler {
             try? FileManager.default.moveItem(at: from, to: aside.appendingPathComponent(Files.safe(id) + "-" + Files.safe(file)))
         case "openItem":
             NSWorkspace.shared.open(Files.mediaFile(tab: id, file: body["file"] as? String ?? ""))
+        case "dragWindow":
+            // The page saw a press on an empty part of the top bar. Hand the same press to macOS, which then moves
+            // the window (to another monitor too) for as long as the button stays down.
+            if let web = web as? DragWebView, let press = web.lastPress, NSEvent.pressedMouseButtons & 1 != 0 {
+                web.window?.performDrag(with: press)
+            } else {
+                Files.log("window drag skipped: press=\((web as? DragWebView)?.lastPress != nil) button=\(NSEvent.pressedMouseButtons)")
+            }
+        case "zoomWindow":
+            web?.window?.zoom(nil)
         case "log":
             if let text = body["text"] as? String { Files.log(text) }
         case "copy":
@@ -598,7 +619,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         config.setURLSchemeHandler(MediaScheme(), forURLScheme: "kt-media")
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
 
-        web = WKWebView(frame: .zero, configuration: config)
+        web = DragWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.setValue(false, forKey: "drawsBackground")
         bridge.web = web
