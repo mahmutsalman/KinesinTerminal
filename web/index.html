@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kinesin Terminal</title>
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="top">
+  <div id="tabs"></div>
+  <button id="save-now" class="tool" title="Save all tabs now (⌘S): folders, colours, notes, conversations">💾</button>
+  <button id="revive" class="tool" title="Revive all sessions (⌥⌘R): continue every saved Claude conversation">↺</button>
+  <button id="add" title="New tab (⌘T)">+</button>
+</div>
+<div id="main">
+  <div id="terms"></div>
+  <div id="grip" title="Drag to resize the notes"></div>
+  <div id="notes">
+    <div id="notes-head"><span id="notes-title">Notes</span><span class="hint">⌘⇧N</span></div>
+    <textarea id="notes-text" spellcheck="true" placeholder="Notes for this tab. Saved as you type.&#10;&#10;⌘V here pastes a picture. Drop pictures here too."></textarea>
+    <div id="media-bar">
+      <button id="record" title="Record a voice note for this tab">🎙 Record</button>
+      <span id="media-hint">⌘V a picture into the notes</span>
+    </div>
+    <div id="items"></div>
+  </div>
+</div>
+<div id="find" hidden>
+  <input id="find-text" placeholder="Find">
+  <span id="find-hint">Enter next · ⇧Enter previous · Esc close</span>
+</div>
+<div id="menu" hidden></div>
+<div id="toast" hidden></div>
+<div id="viewer" hidden><img id="viewer-img"></div>
+<div id="dialog" hidden>
+  <div class="box">
+    <div id="dialog-text"></div>
+    <div class="buttons"><button id="dialog-no">Cancel</button><button id="dialog-yes">Close Tab</button></div>
+  </div>
+</div>
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-webgl.js"></script>
+<script src="vendor/addon-unicode11.js"></script>
+<script src="vendor/addon-search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

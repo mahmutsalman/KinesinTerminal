@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b2a4a"/>
+      <stop offset="0.55" stop-color="#0a4a63"/>
+      <stop offset="1" stop-color="#0c6b73"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.35" cy="0.15" r="0.75">
+      <stop offset="0" stop-color="#7fe9ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#7fe9ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="body"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+
+  <!-- the window: deep sea -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sea)"/>
+  <g clip-path="url(#body)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#light)"/>
+    <!-- light rays from the surface -->
+    <polygon points="300,100 380,100 250,700 190,700" fill="#9ff3ff" opacity="0.06"/>
+    <polygon points="470,100 520,100 470,760 420,760" fill="#9ff3ff" opacity="0.05"/>
+
+    <!-- tab bar: three tab colours + a live dot -->
+    <rect x="100" y="100" width="824" height="150" fill="#071a2e" opacity="0.75"/>
+    <rect x="160" y="150" width="170" height="54" rx="16" fill="#00e5ff"/>
+    <rect x="350" y="150" width="170" height="54" rx="16" fill="#ff33ff" opacity="0.8"/>
+    <rect x="540" y="150" width="150" height="54" rx="16" fill="#aaff00" opacity="0.8"/>
+    <circle cx="820" cy="177" r="24" fill="#ff3b3b" filter="url(#glow)"/>
+
+    <!-- coral reef along the bottom -->
+    <path d="M100 924 L100 800 Q160 760 210 800 Q250 740 300 790 Q340 770 360 830 L360 924 Z" fill="#ff6f61"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M430 924 L430 820 M430 860 Q400 830 395 790 M430 840 Q465 810 470 770" stroke="#ff8a3d" stroke-width="26"/>
+      <path d="M760 924 L760 800 M760 850 Q720 820 720 770 M760 830 Q800 800 805 750 M760 800 Q760 760 745 730" stroke="#ff4fa3" stroke-width="24"/>
+    </g>
+    <ellipse cx="600" cy="905" rx="120" ry="45" fill="#ffd166"/>
+    <ellipse cx="880" cy="900" rx="90" ry="60" fill="#c77dff"/>
+    <path d="M520 924 Q540 860 520 800 M545 924 Q575 870 560 820" stroke="#2ee6a6" stroke-width="14" fill="none" stroke-linecap="round"/>
+
+    <!-- a little fish -->
+    <g transform="translate(700 440)">
+      <ellipse cx="0" cy="0" rx="62" ry="38" fill="#ffb000"/>
+      <path d="M52 0 L100 -34 L100 34 Z" fill="#ffb000"/>
+      <path d="M-10 -36 Q0 0 -10 36" stroke="#ffffff" stroke-width="12" fill="none"/>
+      <circle cx="-34" cy="-8" r="9" fill="#0b2a4a"/>
+    </g>
+  </g>
+
+  <!-- the prompt: >_  glowing -->
+  <g filter="url(#glow)">
+    <path d="M200 400 L330 490 L200 580" fill="none" stroke="#7ff6ff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="370" y="560" width="190" height="52" rx="18" fill="#7ff6ff"/>
+  </g>
+  <!-- bubbles rising from the cursor -->
+  <g fill="none" stroke="#bff8ff" stroke-width="10" opacity="0.9">
+    <circle cx="500" cy="480" r="20"/>
+    <circle cx="540" cy="390" r="28"/>
+    <circle cx="505" cy="300" r="16"/>
+  </g>
+
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="6"/>
+</svg>

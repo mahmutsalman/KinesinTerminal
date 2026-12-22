@@ -1,0 +1,3 @@
+app/*.icns
+.DS_Store
+build.local.env
