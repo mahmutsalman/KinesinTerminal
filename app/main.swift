@@ -229,8 +229,24 @@ final class Pty {
 
     /// Hang up: the shell and everything in it get SIGHUP, as when a Ghostty tab closes.
     func hangUp() {
+        let front = tcgetpgrp(fd)
+        if front > 0 && front != pid { kill(-front, SIGHUP) }
         kill(-pid, SIGHUP)
         kill(pid, SIGHUP)
+    }
+
+    /// Close our end of the terminal, as a closing window does. Claude stops on this, not on SIGHUP alone
+    /// (measured: after SIGHUP it was still alive 4 s later, while the connection stayed open).
+    func closeConnection() {
+        // Close it HERE: the cancel handler runs on the main queue, which the quit wait is blocking.
+        if let source { source.setCancelHandler {}; source.cancel(); self.source = nil }
+        close(fd)
+    }
+
+    /// Every process group that may still hold a conversation (the shell's and the one in front).
+    var groups: [pid_t] {
+        let front = tcgetpgrp(fd)
+        return front > 0 && front != pid ? [pid, front] : [pid]
     }
 
     /// The program in front (the shell itself, or `claude`, `vim`, …).
@@ -421,7 +437,8 @@ final class Bridge: NSObject, WKScriptMessageHandler {
         case "canResume":
             let session = body["session"] as? String ?? ""
             let ok = !session.isEmpty && !Bridge.runningConversations().contains(session)
-            send("KT.resumeAllowed(\(Self.js(id)),\(ok))")
+            let quiet = body["quiet"] as? Bool ?? false
+            send("KT.resumeAllowed(\(Self.js(id)),\(ok),\(quiet))")
         case "saveNow":
             if let text = body["state"] as? String {
                 Files.writeState(text)
@@ -615,7 +632,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         _ = bridge.voice.stop()
         bridge.freeze("quitting")
-        for pty in bridge.ptys.values { pty.hangUp() }
+        // 🔴 Wait (up to 4 s) until every Claude has really exited. Quitting at once let a reopen 1 s later find
+        // them still alive, so 6 tabs said "still open in another terminal" about conversations nobody had open.
+        let groups = bridge.ptys.values.flatMap { $0.groups }
+        for pty in bridge.ptys.values { pty.hangUp(); pty.closeConnection() }
+        let deadline = Date().addingTimeInterval(4)
+        while Date() < deadline && groups.contains(where: { kill(-$0, 0) == 0 || kill($0, 0) == 0 }) {
+            while waitpid(-1, nil, WNOHANG) > 0 {}   // a finished shell stays "alive" (a zombie) until collected
+            usleep(50_000)
+        }
+        let left = groups.filter { kill(-$0, 0) == 0 || kill($0, 0) == 0 }.count
+        if left > 0 { Files.log("quit: \(left) process groups still alive after 4 s") }
         return .terminateNow
     }
 

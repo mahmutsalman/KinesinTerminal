@@ -209,6 +209,13 @@ function showWaiting(tab) {
   box.querySelector('.skip').onclick = () => { box.remove(); item.waiting = null; tab.claude = null; save(); };
   item.el.appendChild(box);
   item.waiting = box;
+  // A conversation that was ending as this app started (a restart, an old terminal closing) is free a few seconds
+  // later. Check again by itself for half a minute, and continue it here as soon as it is free.
+  let tries = 0;
+  const timer = setInterval(() => {
+    if (item.waiting !== box || ++tries > 15) { clearInterval(timer); return; }
+    native({ type: 'canResume', id: tab.id, session: tab.claude.id, quiet: true });
+  }, 2000);
 }
 
 // ---- Tabs ----
@@ -663,10 +670,12 @@ window.KT = {
     toast(`↺ Reviving ${n} session${n === 1 ? '' : 's'}` + (elsewhere ? ` · ${elsewhere} still open somewhere else` : ''));
   },
 
-  resumeAllowed(id, ok) {
+  resumeAllowed(id, ok, quiet) {
     const tab = tabOf(id);
     const item = live[id];
     if (!tab || !item?.waiting) return;
+    if (!ok && quiet) return;
+    if (ok && quiet) log(`continued ${tab.claude.id.slice(0, 8)} by itself: it was free after the start`);
     if (!ok) {
       item.waiting.querySelector('.why').textContent = 'It is still running somewhere. Close it there first.';
       return;
@@ -674,7 +683,7 @@ window.KT = {
     item.waiting.remove();
     item.waiting = null;
     typeResume(tab);
-    item.term.focus();
+    if (!quiet) item.term.focus();   // continuing by itself must never move the keyboard to a hidden tab
   },
 
   command(name) {
